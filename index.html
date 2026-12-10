@@ -4,17 +4,77 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Trump Timer - Trump Progress Bar Countdown</title>
-<meta name="description" content="Trump Progress Bar from Instagram now has a real-time Trump countdown website tracking the presidential term. Current percentage complete sits at 30%+.">
+<meta name="description" content="Trump Progress Bar from Instagram now has a real-time Trump countdown website tracking the presidential term. Current percentage complete sits at 47%+.">
 <meta property="og:title" content="Trump Timer - Trump Progress Bar Countdown">
-<meta property="og:description" content="Trump Progress Bar from Instagram now has a real-time Trump countdown website tracking the presidential term. Current percentage complete sits at 30%+.">
+<meta property="og:description" content="Trump Progress Bar from Instagram now has a real-time Trump countdown website tracking the presidential term. Current percentage complete sits at 47%+.">
 <meta property="og:image" content="https://www.trumpprogressbarpage.com/circleLogo-removebg-preview.png">
 <meta property="og:url" content="https://www.trumpprogressbarpage.com">
 <link rel="canonical" href="https://www.trumpprogressbarpage.com/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Trump Timer - Trump Progress Bar Countdown">
-<meta name="twitter:description" content="Trump Progress Bar from Instagram now has a real-time Trump countdown website tracking the presidential term. Current percentage complete sits at 30%+.">
+<meta name="twitter:description" content="Trump Progress Bar from Instagram now has a real-time Trump countdown website tracking the presidential term. Current percentage complete sits at 47%+.">
 <meta name="twitter:image" content="https://www.trumpprogressbarpage.com/circleLogo-removebg-preview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://www.trumpprogressbarpage.com/#organization",
+      "name": "Trump Progress Bar",
+      "url": "https://www.trumpprogressbarpage.com/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://www.trumpprogressbarpage.com/android-chrome-512x512.png",
+        "width": 512,
+        "height": 512
+      },
+      "sameAs": ["https://www.instagram.com/trumpprogressbar/"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.trumpprogressbarpage.com/#website",
+      "name": "Trump Progress Bar",
+      "alternateName": ["Trump Timer", "Trump Progress Bar Page"],
+      "url": "https://www.trumpprogressbarpage.com/",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://www.trumpprogressbarpage.com/#organization" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://www.trumpprogressbarpage.com/#webpage",
+      "url": "https://www.trumpprogressbarpage.com/",
+      "name": "Trump Timer - Trump Progress Bar Countdown",
+      "description": "A live progress bar showing what percentage of Donald Trump's presidential term, from 20 January 2025 to 20 January 2029, has elapsed and how much time remains.",
+      "inLanguage": "en",
+      "isPartOf": { "@id": "https://www.trumpprogressbarpage.com/#website" },
+      "publisher": { "@id": "https://www.trumpprogressbarpage.com/#organization" },
+      "primaryImageOfPage": { "@type": "ImageObject", "url": "https://www.trumpprogressbarpage.com/trumprogressbarpage.png" },
+      "mainEntity": { "@id": "https://www.trumpprogressbarpage.com/#app" },
+      "about": {
+        "@type": "Person",
+        "name": "Donald Trump",
+        "sameAs": ["https://en.wikipedia.org/wiki/Donald_Trump", "https://www.wikidata.org/wiki/Q22686"]
+      },
+      "dateModified": "2026-12-10"
+    },
+    {
+      "@type": ["SoftwareApplication", "WebApplication"],
+      "@id": "https://www.trumpprogressbarpage.com/#app",
+      "name": "Trump Progress Bar",
+      "url": "https://www.trumpprogressbarpage.com/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Requires JavaScript",
+      "description": "Interactive real-time countdown that shows the percentage of Donald Trump's 2025-2029 presidential term that is complete, with a silhouette progress bar and a mini-game with a leaderboard.",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@id": "https://www.trumpprogressbarpage.com/#organization" }
+    }
+  ]
+}
+</script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -472,6 +532,69 @@
     padding-top: 2px;
     text-align: left;
   }
+
+  /* ── About section ── */
+  html, body { display: block; height: auto; overflow: visible; }
+  html { overflow-x: hidden; }
+  html:has(#game-overlay[style*="display: block"]) { overflow: hidden; }
+  #game-overlay { touch-action: none; }
+  .skip-btn, .ig-link { position: absolute; }
+  #brand-div { position: absolute !important; }
+
+  .about-link {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    z-index: 100;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.45);
+    text-decoration: none;
+  }
+
+  .about-link:hover { color: rgba(255,255,255,0.8); }
+
+  .about {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(48px, 8vh, 96px) 24px 96px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.65;
+    color: rgba(255,255,255,0.78);
+  }
+
+  .about h1 {
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  .about h2 {
+    font-size: 20px;
+    line-height: 1.3;
+    color: #fff;
+    margin: 36px 0 10px;
+  }
+
+  .about p, .about ul, .about table { margin-bottom: 14px; }
+  .about ul { padding-left: 20px; }
+  .about li { margin-bottom: 6px; }
+  .about strong { color: #fff; }
+  .about a { color: #FD9F0F; }
+
+  .about table { width: 100%; border-collapse: collapse; }
+  .about th, .about td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .about th { color: #fff; }
+
+  .about-note { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 36px; }
 </style>
 </head>
 <body>
@@ -496,6 +619,58 @@
   </div>
 
 </div>
+
+<a class="about-link" href="#about">About this countdown &darr;</a>
+
+<article class="about" id="about">
+  <h1>Trump Progress Bar: how much of Donald Trump's presidential term is complete?</h1>
+  <p>The Trump Progress Bar is a live countdown that shows, as a single percentage, how far through his current four-year term President Donald Trump is. The number and the silhouette at the top of this page update in real time. As of <time id="about-date" datetime="2026-12-10">10 December 2026</time>, the term is <strong id="about-pct">47.15%</strong> complete, with <strong id="about-left-pct">52.85%</strong> still to go.</p>
+
+  <h2>What the Trump Progress Bar measures</h2>
+  <p>It measures elapsed time, and nothing else. The bar answers one question: of all the time between the start of Donald Trump's second term as President of the United States and its scheduled end, what share has already passed? It does not measure approval ratings, policy goals, campaign promises or polling. It is a clock, drawn as a progress bar.</p>
+
+  <h2>When did Trump's presidential term begin?</h2>
+  <p>The term began on <strong><time datetime="2025-01-20">20 January 2025</time></strong>, when Donald Trump was inaugurated in Washington, D.C. as the 47th President of the United States. It is his second term; his first ran from 20 January 2017 to 20 January 2021.</p>
+
+  <h2>When is the term scheduled to end?</h2>
+  <p>The term is scheduled to end on <strong><time datetime="2029-01-20">20 January 2029</time></strong>. The 20th Amendment to the U.S. Constitution sets the end of each presidential term at noon on 20 January, four years after it began, which is when the next president is inaugurated.</p>
+
+  <h2>How the percentage is calculated</h2>
+  <p>The formula is time elapsed divided by total time, multiplied by 100:</p>
+  <p><strong>percentage complete = (now &minus; start of term) &divide; (end of term &minus; start of term) &times; 100</strong></p>
+  <p>The full term is <strong>1,461 days</strong>: four years of 365 days plus one leap day, 29 February 2028. This site counts from 12:01 a.m. Eastern Time on 20 January 2025 to 12:01 a.m. Eastern Time on 20 January 2029 and works the figure out from your device's clock every time the page loads, then refreshes it every minute. Each 1% of the term is about 14.6 days, and the last digit of the counter (0.01%) moves roughly every three and a half hours.</p>
+
+  <h2>How much of the term has elapsed?</h2>
+  <p>As of <time id="about-date-2" datetime="2026-12-10">10 December 2026</time>, <strong id="about-days-done">688</strong> of the term's 1,461 days have passed. That is <strong id="about-pct-2">47.15%</strong> of the term.</p>
+  <table>
+    <thead>
+      <tr><th>Milestone</th><th>Date reached</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0% (term begins)</td><td>20 January 2025</td></tr>
+      <tr><td>25% complete</td><td>20 January 2026</td></tr>
+      <tr><td>50% complete (halfway)</td><td>20 January 2027</td></tr>
+      <tr><td>75% complete</td><td>20 January 2028</td></tr>
+      <tr><td>100% (term ends)</td><td>20 January 2029</td></tr>
+    </tbody>
+  </table>
+
+  <h2>How much time remains?</h2>
+  <p>As of the same date, <strong id="about-days-left">773</strong> days remain until 20 January 2029, which is <strong id="about-left-pct-2">52.85%</strong> of the term. The figures in this section are recalculated in your browser, so they are current whenever you load the page.</p>
+
+  <h2>Why people use the progress bar</h2>
+  <ul>
+    <li><strong>A quick answer.</strong> "How long has Trump been president?" and "how long is left in Trump's term?" are easier to grasp as one percentage than as a date sum.</li>
+    <li><strong>Context for the news.</strong> Knowing whether the term is a quarter, half or three-quarters done helps place events such as the midterm elections and the next presidential election on a timeline.</li>
+    <li><strong>Teaching and discussion.</strong> It is a simple way to show how a fixed four-year term works under the U.S. Constitution.</li>
+    <li><strong>Sharing.</strong> Milestones such as 25%, 50% and 75% are easy to post and compare, whatever your politics. The bar shows the same number to supporters and critics.</li>
+  </ul>
+
+  <h2>About this site</h2>
+  <p>trumpprogressbarpage.com is the website of the <a href="https://www.instagram.com/trumpprogressbar/">@trumpprogressbar</a> Instagram account, which posts the progress bar as a daily video. The page also includes a small endless-runner game with a public leaderboard. It is an independent project and is not affiliated with Donald Trump, the White House, any campaign or any political party.</p>
+
+  <p class="about-note">Dates are given in U.S. Eastern Time. The percentage shown at the top of the page is the live figure.</p>
+</article>
 
 <!-- Branding -->
 <div id="brand-div" style="position:fixed; top:16px; right:20px; z-index:300; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; font-weight:700; letter-spacing:0.06em; color:rgba(255,255,255,0.28); text-transform:lowercase; pointer-events:none; user-select:none;">trumpprogressbarpage.com</div>
@@ -1499,6 +1674,33 @@
         if (!document.hidden) showPopup();
       }, 1200);
     }
+  })();
+</script>
+
+<script>
+  (function () {
+    const DAY = 86400000;
+    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    function updateAbout() {
+      const now   = new Date();
+      const total = END - START;
+      const done  = Math.max(0, Math.min(now - START, total));
+      const pct   = done / total * 100;
+      const totalDays = Math.round(total / DAY);
+      const daysDone  = Math.floor(done / DAY);
+      const dateText  = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      const dateIso   = now.toISOString().slice(0, 10);
+      ['about-date', 'about-date-2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = dateText; el.setAttribute('datetime', dateIso); }
+      });
+      ['about-pct', 'about-pct-2'].forEach(id => set(id, pct.toFixed(2) + '%'));
+      ['about-left-pct', 'about-left-pct-2'].forEach(id => set(id, (100 - pct).toFixed(2) + '%'));
+      set('about-days-done', daysDone.toLocaleString('en-US'));
+      set('about-days-left', (totalDays - daysDone).toLocaleString('en-US'));
+    }
+    updateAbout();
+    setInterval(updateAbout, 60000);
   })();
 </script>
 
