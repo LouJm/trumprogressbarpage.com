@@ -217,42 +217,6 @@
     display: block;
   }
 
-  /* ── Skip button ── */
-  .skip-btn {
-    position: fixed;
-    bottom: calc(20px + 26px + 10vh);
-    right: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 16px;
-    background: rgba(20, 20, 20, 0.85);
-    color: #fff;
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    font-size: 15px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    border: 2px solid rgba(255,255,255,0.55);
-    border-radius: 0;
-    -webkit-appearance: none;
-    appearance: none;
-    cursor: pointer;
-    z-index: 100;
-    transition: background 0.15s ease, border-color 0.15s ease;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .skip-btn:hover {
-    background: rgba(40, 40, 40, 0.95);
-    border-color: #fff;
-  }
-
-  .skip-btn .skip-arrow {
-    font-size: 13px;
-    line-height: 1;
-  }
-
   /* ── Game overlay ── */
   #game-over-screen {
     position: absolute;
@@ -480,7 +444,10 @@
   }
   .iqp-btn {
     display: block;
+    box-sizing: border-box;
     width: 100%;
+    text-align: center;
+    text-decoration: none;
     padding: 14px 0;
     background: transparent;
     color: #FD9F0F;
@@ -501,6 +468,22 @@
     font-size: 13px;
     color: rgba(255,255,255,0.55);
     line-height: 1.5;
+  }
+  #iqp-stuck p { margin-bottom: 10px; }
+  .iqp-btn.iqp-alt { margin-top: 10px; padding: 12px 0; font-size: 13px; }
+  #iqp-url {
+    margin-top: 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    word-break: break-all;
+    -webkit-user-select: all;
+    user-select: all;
+  }
+  #iqp-other {
+    display: none;
+    margin-top: 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.55);
   }
   #iqp-quit-2 {
     display: block;
@@ -538,7 +521,7 @@
   html { overflow-x: hidden; }
   html:has(#game-overlay[style*="display: block"]) { overflow: hidden; }
   #game-overlay { touch-action: none; }
-  .skip-btn, .ig-link { position: absolute; }
+  .ig-link { position: absolute; }
   #brand-div { position: absolute !important; }
 
   .about-link {
@@ -675,8 +658,6 @@
 <!-- Branding -->
 <div id="brand-div" style="position:fixed; top:16px; right:20px; z-index:300; font-family:'Helvetica Neue',Helvetica,Arial,sans-serif; font-size:11px; font-weight:700; letter-spacing:0.06em; color:rgba(255,255,255,0.28); text-transform:lowercase; pointer-events:none; user-select:none;">trumpprogressbarpage.com</div>
 
-<!-- Skip button -->
-<button class="skip-btn" id="skip-btn">Skip <span class="skip-arrow">&#9654;</span></button>
 
 <!-- Game overlay -->
 <div id="game-overlay" style="display:none; position:fixed; inset:0; z-index:200; background:#000;">
@@ -713,15 +694,22 @@
   <img src="circleLogo-removebg-preview.png" alt="Instagram">
 </a>
 
-<!-- App promo popup (only shown when URL has ?promo=iqtest, adhdtest or autismtest) -->
+<!-- App promo popup (only shown when arriving via a promo redirect page or ?promo=iqtest, adhdtest or autismtest) -->
 <div id="iqp-overlay">
   <div id="iqp-card">
     <button id="iqp-quit" aria-label="Close">&times;</button>
     <img id="iqp-icon" alt="">
     <div class="iqp-eyebrow" id="iqp-eyebrow">Free IQ Test</div>
     <h2 id="iqp-title">Ready to Begin</h2>
-    <button class="iqp-btn" id="iqp-continue">Continue</button>
-    <div id="iqp-stuck">Can&rsquo;t open automatically in this browser.</div>
+    <a class="iqp-btn" id="iqp-continue" href="#" target="_top" rel="noopener">Continue</a>
+    <div id="iqp-stuck">
+      <p>Didn&rsquo;t open? Try one of these:</p>
+      <a class="iqp-btn iqp-alt" id="iqp-alt-1" href="#" target="_top">Open in Safari</a>
+      <a class="iqp-btn iqp-alt" id="iqp-alt-2" href="#" target="_top">Open App Store</a>
+      <button class="iqp-btn iqp-alt" id="iqp-copy" type="button">Copy link</button>
+      <div id="iqp-url"></div>
+    </div>
+    <a id="iqp-other" href="#" target="_blank" rel="noopener"></a>
     <button id="iqp-quit-2">No thanks, take me to the site</button>
   </div>
 </div>
@@ -944,12 +932,13 @@
     tickAudio.play().catch(() => {});
   }
 
-  // ── Skip button ──
-  const skipBtn = document.getElementById('skip-btn');
+  // ── Tap the silhouette to play (replaces the old Skip button) ──
   let bootDone = false;
   let skipBootFn = null;
 
-  skipBtn.addEventListener('click', () => {
+  silWrap.style.cursor = 'pointer';
+  silWrap.title = 'Play Trump Runner';
+  silWrap.addEventListener('click', () => {
     if (!bootDone && skipBootFn) skipBootFn();
     window._startTrumpGame();
   });
@@ -1608,20 +1597,56 @@
       }
     };
 
-    var promoKey = null;
-    try { promoKey = sessionStorage.getItem('promo'); } catch (e) {}
-    if (!promoKey) promoKey = new URLSearchParams(window.location.search).get('promo');
+    // ── Which promo? ──
+    // The redirect pages pass the key in the URL (?promo=…) AND in
+    // sessionStorage. The URL is the reliable one: sessionStorage is
+    // per-origin, so a link opened over http:// (or a different host) loses
+    // it on the hop to https://www. We copy the key into sessionStorage and
+    // strip it from the visible URL so it stays clean.
+    var params = new URLSearchParams(window.location.search);
+    var promoKey = params.get('promo');
+    if (promoKey) {
+      try { sessionStorage.setItem('promo', promoKey); } catch (e) {}
+      if (window.history.replaceState) {
+        try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch (e) {}
+      }
+    } else {
+      try { promoKey = sessionStorage.getItem('promo'); } catch (e) {}
+    }
     var promo = PROMOS[promoKey];
     if (!promo) return;
 
     var ua = navigator.userAgent || '';
-    var isIOS = /iphone|ipad|ipod/i.test(ua);
+    // iPadOS Safari pretends to be a Mac — catch it via touch support.
+    var isIOS = /iphone|ipad|ipod/i.test(ua) ||
+                (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
     var isAndroid = /android/i.test(ua);
-    var isInApp = /FBAN|FBAV|Instagram|Line\/|Twitter|TikTok|musical_ly|MicroMessenger|LinkedInApp|Snapchat|Pinterest|Discord|; wv\)/i.test(ua);
+    var isMobile = isIOS || isAndroid;
+    var isInApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|musical_ly|BytedanceWebview|MicroMessenger|LinkedInApp|Snapchat|Pinterest|Discord|GSA\/|; wv\)/i.test(ua);
 
-    if (!isIOS && !isAndroid) return; // desktop: just show the homepage
+    var iosId = (promo.storeIOS.match(/id(\d+)/) || [])[1];
+    var androidPkg = (promo.storeAndroid.match(/id=([\w.]+)/) || [])[1];
 
-    var storeUrl = isIOS ? promo.storeIOS : promo.storeAndroid;
+    // Primary link + a chain of backups, per platform.
+    var storeUrl, backup1, backup2, backup1Label, backup2Label;
+    if (isIOS) {
+      storeUrl     = promo.storeIOS;
+      backup1      = 'x-safari-' + promo.storeIOS;               // iOS 17+: jump out of in-app browser into Safari
+      backup1Label = 'Open in Safari';
+      backup2      = 'itms-apps://apps.apple.com/app/id' + iosId; // App Store app directly
+      backup2Label = 'Open App Store';
+    } else if (isAndroid) {
+      storeUrl     = promo.storeAndroid;
+      backup1      = 'intent://details?id=' + androidPkg +        // Play Store app directly
+                     '#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=' +
+                     encodeURIComponent(promo.storeAndroid) + ';end';
+      backup1Label = 'Open Play Store';
+      backup2      = 'intent://' + promo.storeAndroid.replace(/^https:\/\//, '') +
+                     '#Intent;scheme=https;package=com.android.chrome;end'; // out to Chrome
+      backup2Label = 'Open in Chrome';
+    } else {
+      storeUrl = promo.storeIOS; // desktop: App Store page, with a Google Play link underneath
+    }
 
     function $(id) { return document.getElementById(id); }
 
@@ -1629,13 +1654,20 @@
     $('iqp-title').textContent = promo.name;
     $('iqp-icon').src = promo.icon;
     $('iqp-icon').alt = promo.name;
-
-    var shown = false;
-    function showPopup() {
-      if (shown) return;
-      shown = true;
-      $('iqp-overlay').style.display = 'flex';
+    $('iqp-continue').href = storeUrl;
+    $('iqp-url').textContent = storeUrl;
+    if (isMobile) {
+      $('iqp-alt-1').href = backup1; $('iqp-alt-1').textContent = backup1Label;
+      $('iqp-alt-2').href = backup2; $('iqp-alt-2').textContent = backup2Label;
+    } else {
+      $('iqp-continue').target = '_blank';
+      $('iqp-continue').textContent = 'Download on the App Store';
+      $('iqp-other').href = promo.storeAndroid;
+      $('iqp-other').textContent = 'Android? Get it on Google Play';
+      $('iqp-other').style.display = 'block';
     }
+
+    function showPopup() { $('iqp-overlay').style.display = 'flex'; }
 
     function hidePopup() {
       $('iqp-overlay').style.display = 'none';
@@ -1647,32 +1679,60 @@
     }
 
     function showStuck() {
-      $('iqp-continue').style.display = 'none';
+      if (!isMobile || document.hidden) return; // live check, never a sticky flag
       $('iqp-stuck').style.display = 'block';
-      $('iqp-pointer').style.display = 'flex';
+      if (isInApp) $('iqp-pointer').style.display = 'flex';
+    }
+
+    function copyLink() {
+      var done = function () { $('iqp-copy').textContent = 'Copied! Paste it in ' + (isIOS ? 'Safari' : 'Chrome'); };
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(storeUrl).then(done, fallbackCopy);
+          return;
+        }
+      } catch (e) {}
+      fallbackCopy();
+      function fallbackCopy() {
+        var t = document.createElement('textarea');
+        t.value = storeUrl;
+        t.setAttribute('readonly', '');
+        t.style.position = 'fixed'; t.style.opacity = '0';
+        document.body.appendChild(t);
+        t.select(); t.setSelectionRange(0, storeUrl.length);
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        document.body.removeChild(t);
+      }
     }
 
     $('iqp-quit').addEventListener('click', hidePopup);
     $('iqp-quit-2').addEventListener('click', hidePopup);
+    $('iqp-copy').addEventListener('click', copyLink);
+
+    // Continue is a real <a href> so the tap itself navigates (most reliable
+    // in WebViews). If we're still visible afterwards, fire backup 1, then
+    // reveal every remaining option.
     $('iqp-continue').addEventListener('click', function () {
-      window.location.href = storeUrl;
+      if (!isMobile) return;
       setTimeout(function () {
-        if (!document.hidden) showStuck();
-      }, 900);
+        if (document.hidden) return;
+        if (isAndroid) { window.location.href = backup1; }
+        setTimeout(showStuck, 1200);
+      }, 1000);
     });
 
-    if (isInApp) {
-      // Known in-app browsers can hang or wipe the page on an unsolicited
-      // store navigation — don't risk that on load, show the popup instead
-      // and only attempt the store link once the user taps Continue.
-      showPopup();
-    } else {
-      // Real mobile browser: try the store immediately. If we're still here
-      // after a beat (checked live, not via a sticky flag), show the popup.
+    // Always show the popup straight away so there is never a blank,
+    // nothing-happened moment — if a store opens, it's simply behind it.
+    showPopup();
+
+    if (isMobile && !isInApp) {
+      // Real mobile browser: try the store immediately too.
       window.location.href = storeUrl;
-      setTimeout(function () {
-        if (!document.hidden) showPopup();
-      }, 1200);
+      setTimeout(showStuck, 2500);
+    } else if (isInApp) {
+      // In-app browsers can hang on an unsolicited store navigation, so we
+      // wait for a tap — but surface the backups after a few seconds anyway.
+      setTimeout(showStuck, 4000);
     }
   })();
 </script>

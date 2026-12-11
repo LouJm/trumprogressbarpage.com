@@ -8,15 +8,16 @@
   html, body { height: 100%; margin: 0; background: #000; }
 </style>
 <script>
+  // Key goes in the URL (survives http->https / host changes) and in
+  // sessionStorage as a backup. Relative URL keeps us on the same origin.
   try { sessionStorage.setItem('promo', 'iqtest'); } catch (e) {}
-  window.location.replace('https://www.trumpprogressbarpage.com/');
+  window.location.replace('/?promo=iqtest');
 </script>
+<noscript><meta http-equiv="refresh" content="0;url=/?promo=iqtest"></noscript>
 </head>
 <body>
-<noscript>
-  <p style="color:#fff;font-family:Helvetica,Arial,sans-serif;text-align:center;padding:40px 20px;">
-    <a href="https://www.trumpprogressbarpage.com/?promo=iqtest" style="color:#FD9F0F;">Continue to the IQ test</a>
-  </p>
-</noscript>
+<p style="color:#fff;font-family:Helvetica,Arial,sans-serif;text-align:center;padding:40px 20px;">
+  <a href="/?promo=iqtest" style="color:#FD9F0F;">Continue to the IQ test</a>
+</p>
 </body>
 </html>
