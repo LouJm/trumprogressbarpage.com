@@ -5,19 +5,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Autism Test</title>
 <style>
-  html, body { height: 100%; margin: 0; background: #000; }
+  html, body { height: 100%; margin: 0; background: #000; color: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  .wrap { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  img { width: 84px; height: 84px; border-radius: 19px; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 20px; }
+  a.btn { display: block; width: 100%; max-width: 300px; padding: 14px 0; border: 2px solid #FD9F0F; color: #FD9F0F; font-weight: 700; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; }
+  a.alt { margin-top: 16px; font-size: 12px; color: rgba(255,255,255,0.5); }
 </style>
 <script>
-  // Key goes in the URL (survives http->https / host changes) and in
-  // sessionStorage as a backup. Relative URL keeps us on the same origin.
-  try { sessionStorage.setItem('promo', 'autismtest'); } catch (e) {}
-  window.location.replace('/?promo=autismtest');
+  // Phones go straight to the store. If we're still on this page after a
+  // few seconds (store blocked, e.g. in an in-app browser), fall through to
+  // the homepage popup, which has every backup option.
+  // Store URLs must match the PROMOS entry in index.html.
+  (function () {
+    var KEY = 'autismtest';
+    var IOS = 'https://apps.apple.com/us/app/autism-test-asd/id6742079322';
+    var ANDROID = 'https://play.google.com/store/apps/details?id=com.testapps.autismtest';
+    var FALLBACK = '/?promo=' + KEY; // relative: same origin, key in the URL
+    try { sessionStorage.setItem('promo', KEY); } catch (e) {}
+    var ua = navigator.userAgent || '';
+    var isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /android/i.test(ua);
+    if (!isIOS && !isAndroid) { window.location.replace(FALLBACK); return; }
+    window.STORE = isIOS ? IOS : ANDROID;
+    window.location.href = window.STORE;
+    setTimeout(function () {
+      if (!document.hidden) window.location.replace(FALLBACK); // live check, no sticky flag
+    }, 3000);
+  })();
 </script>
 <noscript><meta http-equiv="refresh" content="0;url=/?promo=autismtest"></noscript>
 </head>
 <body>
-<p style="color:#fff;font-family:Helvetica,Arial,sans-serif;text-align:center;padding:40px 20px;">
-  <a href="/?promo=autismtest" style="color:#FD9F0F;">Continue to the autism test</a>
-</p>
+<div class="wrap">
+  <img src="/promo-icons/autismtest.png" alt="">
+  <h1>Opening Autism Test - ASD&hellip;</h1>
+  <a class="btn" id="go" href="/?promo=autismtest">Tap here if nothing happens</a>
+  <a class="alt" href="/?promo=autismtest">More options</a>
+</div>
+<script>
+  if (window.STORE) document.getElementById('go').href = window.STORE;
+</script>
 </body>
 </html>
