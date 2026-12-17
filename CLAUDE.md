@@ -42,7 +42,7 @@ Canvas-based Dino-style runner. Launched by tapping the silhouette (`#sil-wrap`;
 - Score is stored as raw integer (divide by 1000 for %). HUD shows score as `X.XXX%` and running total progress bar %.
 - Milestones (0.1%, 0.25%, 0.5%…) trigger large floating text.
 - Combo multiplier for consecutive coin collection (max ×5). Invincibility frames after coin collection.
-- Sprite images: `trump_run_1–4.png`, `trump_jump.png`, `trump_jump_rise.png`, `trump_fall.png`, `trump_idle.png`, `trump_land.png`.
+- Sprite images: `trump_run_1–4.webp`, `trump_jump.webp`, `trump_jump_rise.webp`, `trump_fall.webp`, `trump_idle.webp`, `trump_land.webp` (WebP copies of the PNGs). `loadSprites()` requests them only when the game opens; until each has loaded, `getCharImg()` falls back to the silhouette.
 - Sounds: `point.wav` (obstacle passed), `starTouched.mp3` (coin), `gameoversound.mp3` (death), `tick.wav` (live minute update).
 
 #### 3. Firebase leaderboard (ES module `<script type="module">`, ~lines 555–584)
@@ -62,6 +62,15 @@ Inert unless triggered by a `?promo=iqtest`/`adhdtest`/`autismtest` query param 
 - A quit button (and an "×" on the card) hides the popup and cleans `?promo=...` off the URL via `history.replaceState`, leaving the user on the normal homepage.
 - The popup is shown immediately in every case (never a blank "nothing happened" moment). Continue is a real `<a href>`. Backups revealed in `#iqp-stuck`: iOS → `x-safari-https://` (escape in-app browser to Safari, iOS 17+) and `itms-apps://`; Android → `intent://…scheme=market` (Play Store app, auto-fired after a failed Continue) and an `intent://` to Chrome; plus Copy link and the raw store URL.
 - iPadOS (Mac UA + touch) is treated as iOS. Desktop shows the popup with an App Store button and a Google Play link.
+
+#### 5. IQ app promo card (inline `<script>` at the end of the body)
+`#iq-card`, a small fixed card at the bottom left linking to the IQ app through `/go/iq-app-store/` and `/go/iq-google-play/` (the App Store URL there carries `pt`/`ct` campaign parameters, the Google Play URL a `utm` referrer). Hidden by default; shown only when the visitor is not in Instagram's in-app browser, did not come from instagram.com, has no `promo` popup running and has not closed it before (`localStorage.iqCardHidden`). Phones see only their own store.
+
+#### 6. Analytics (Cloudflare Web Analytics, no cookies)
+The beacon is in `index.html`'s head. Cloudflare Web Analytics has no custom events, so events are counted as page views of small noindex pages that carry the same beacon:
+- `go/iq-app-store/`, `go/iq-google-play/`: store clicks from the promo card. Each counts a view, then forwards to the store (keep their store URLs in step with the card).
+- `e/game-played/`: one game played, loaded in a hidden iframe by `trackGamePlayed()` when the game opens and on every retry.
+The bio-link pop-up's store buttons are not counted, to keep that in-app-browser flow unchanged. `/go/` and `/e/` are disallowed in `robots.txt`.
 
 ### Standalone app-store redirect pages
 

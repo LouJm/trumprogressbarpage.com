@@ -75,6 +75,8 @@
   ]
 }
 </script>
+<!-- Cloudflare Web Analytics: cookie-free visit counts. Token: Cloudflare dashboard → Web Analytics → trumpprogressbarpage.com -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "CF_BEACON_TOKEN_TODO"}'></script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
@@ -82,8 +84,6 @@
 <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Helvetica+Neue:wght@700&display=swap');
-
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   html, body {
@@ -189,6 +189,22 @@
   .sil-wrap.wobble #sil-filled {
     animation: waterWobble 0.75s cubic-bezier(0.25, 0.1, 0.1, 1) forwards;
   }
+
+  /* ── IQ app promo card (visitors not from Instagram) ── */
+  #iq-card {
+    position: fixed; left: 16px; bottom: 16px; z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    max-width: calc(100vw - 80px); padding: 8px 12px 8px 8px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 14px;
+    font-size: 12px; line-height: 1.25; color: rgba(255,255,255,0.85);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  #iq-card[hidden] { display: none; }
+  #iq-card img { width: 36px; height: 36px; border-radius: 9px; flex-shrink: 0; }
+  #iq-card strong { display: block; font-size: 13px; color: #fff; }
+  #iq-card a { color: #FD9F0F; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  #iq-card a:hover { text-decoration: underline; }
+  #iq-card-x { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 18px; line-height: 1; padding: 0 0 0 4px; cursor: pointer; }
 
   /* ── Instagram floating button ── */
   .ig-link {
@@ -689,6 +705,14 @@
   </div>
 </div>
 
+<!-- IQ app promo card: shown to visitors who did not come from Instagram (see the script at the end) -->
+<aside id="iq-card" hidden aria-label="Free IQ test app">
+  <img src="promo-icons/iqtest-96.webp" alt="" width="36" height="36">
+  <span><strong>Free IQ Test app</strong>
+    <a id="iq-card-ios" href="/go/iq-app-store/" target="_blank" rel="noopener">App Store</a><span id="iq-card-sep"> · </span><a id="iq-card-android" href="/go/iq-google-play/" target="_blank" rel="noopener">Google Play</a></span>
+  <button id="iq-card-x" aria-label="Hide">&times;</button>
+</aside>
+
 <!-- Instagram floating link -->
 <a class="ig-link" href="https://www.instagram.com/trumpprogressbar/" target="_blank" rel="noopener">
   <img src="circleLogo-removebg-preview.png" alt="Instagram">
@@ -1048,11 +1072,24 @@
       try { SFX[key].currentTime = 0; SFX[key].play().catch(() => {}); } catch(e) {}
     }
 
-    // Preload sprite images
+    // Sprite images (WebP), loaded only when the game opens. Each goes into IMGS once it has loaded;
+    // until then getCharImg() falls back to the silhouette, so the game never waits on them.
     const IMGS = {};
-    ['trump_run_1','trump_run_2','trump_run_3','trump_run_4',
-     'trump_jump','trump_jump_rise','trump_fall','trump_idle','trump_land'
-    ].forEach(n => { const img = new Image(); img.src = n + '.png'; IMGS[n] = img; });
+    let spritesRequested = false;
+    function loadSprites() {
+      if (spritesRequested) return;
+      spritesRequested = true;
+      ['trump_run_1','trump_run_2','trump_run_3','trump_run_4',
+       'trump_jump','trump_jump_rise','trump_fall','trump_idle','trump_land'
+      ].forEach(n => {
+        const img = new Image();
+        img.onload = () => {
+          IMGS[n] = img;
+          if (n === 'trump_run_1' && overlay.style.display === 'block') computeCharDims();
+        };
+        img.src = n + '.webp';
+      });
+    }
 
     let W, H, groundY, CHAR_W, rafId, phase;
     let introT0, introDur, introSrcCX, introSrcCY, introSrcH, introSrcW, dstCX, dstCY;
@@ -1097,7 +1134,18 @@
       document.getElementById('player-rank').style.display = 'none';
     }
 
+    // Counts one game as a Cloudflare Web Analytics page view of /e/game-played/ (loaded in a hidden
+    // iframe, removed after 5 s; the beacon reports when the frame unloads). Same method as iqtestaptitude.com.
+    function trackGamePlayed() {
+      const f = document.createElement('iframe');
+      f.src = '/e/game-played/'; f.hidden = true; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(f);
+      setTimeout(() => f.remove(), 5000);
+    }
+
     function open() {
+      trackGamePlayed();
+      loadSprites();
       resize(); computeCharDims();
       const rect = silWrap.getBoundingClientRect();
       const ar   = (trumpImg.naturalWidth / trumpImg.naturalHeight) || 0.55;
@@ -1546,7 +1594,7 @@
       showLeaderboard();
     });
     document.getElementById('edit-name-btn').addEventListener('click', () => showNameInput(true));
-    retryBtn.addEventListener('click', () => { resetState(); phase = 'playing'; rafId = requestAnimationFrame(frame); });
+    retryBtn.addEventListener('click', () => { trackGamePlayed(); resetState(); phase = 'playing'; rafId = requestAnimationFrame(frame); });
     exitBtn.addEventListener('click', close);
 
     window._startTrumpGame = open;
@@ -1761,6 +1809,33 @@
     }
     updateAbout();
     setInterval(updateAbout, 60000);
+  })();
+</script>
+
+<script>
+  // IQ app promo card. Hidden for Instagram visitors (in-app browser or instagram.com referrer),
+  // when an app promo popup is running, and after the visitor closes it. Phones see only their own store.
+  (function () {
+    var ua = navigator.userAgent || '';
+    var fromInstagram = /Instagram/i.test(ua) || /(^|\.)instagram\.com$/i.test((function () {
+      try { return new URL(document.referrer).hostname; } catch (e) { return ''; }
+    })());
+    var promoRunning = /[?&]promo=/.test(location.search);
+    try { promoRunning = promoRunning || !!sessionStorage.getItem('promo'); } catch (e) {}
+    var dismissed = false;
+    try { dismissed = localStorage.getItem('iqCardHidden') === '1'; } catch (e) {}
+    if (fromInstagram || promoRunning || dismissed) return;
+
+    var card = document.getElementById('iq-card');
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var isAndroid = /Android/i.test(ua);
+    if (isIOS) { document.getElementById('iq-card-android').remove(); document.getElementById('iq-card-sep').remove(); }
+    if (isAndroid) { document.getElementById('iq-card-ios').remove(); document.getElementById('iq-card-sep').remove(); }
+    document.getElementById('iq-card-x').addEventListener('click', function () {
+      card.hidden = true;
+      try { localStorage.setItem('iqCardHidden', '1'); } catch (e) {}
+    });
+    card.hidden = false;
   })();
 </script>
 

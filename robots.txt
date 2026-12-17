@@ -1,19 +1,31 @@
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /go/
+Disallow: /e/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /go/
+Disallow: /e/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /go/
+Disallow: /e/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /go/
+Disallow: /e/
 
 User-agent: bingbot
 Allow: /
+Disallow: /go/
+Disallow: /e/
 
 User-agent: *
 Allow: /
+Disallow: /go/
+Disallow: /e/
 
 Sitemap: https://www.trumpprogressbarpage.com/sitemap.xml
